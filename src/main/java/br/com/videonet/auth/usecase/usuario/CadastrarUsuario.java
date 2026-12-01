@@ -126,5 +126,9 @@ public class CadastrarUsuario {
    * @param urlBase endereço público do Auth Service, usado no link do e-mail
    * @param validade por quanto tempo o link de confirmação vale
    */
-  public record Configuracao(String urlBase, Duration validade, ZoneId fusoHorario) {}
+  public record Configuracao(String urlBase, Duration validade, ZoneId fusoHorario) {
+    public Configuracao {
+      urlBase = urlBase.replaceAll("/+$", "");
+    }
+  }
 }
