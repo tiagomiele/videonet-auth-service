@@ -173,6 +173,14 @@ class CadastrarEAutenticarUsuarioTest {
   }
 
   @Test
+  void urlBaseSemBarraFinal() {
+    var configuracao =
+        new CadastrarUsuario.Configuracao(
+            "http://auth.local//", Duration.ofHours(1), ZoneId.of("UTC"));
+    assertThat(configuracao.urlBase()).isEqualTo("http://auth.local");
+  }
+
+  @Test
   void desfazCadastroQuandoOEmailNaoSai() {
     smtpFora = true;
     var comando = comando("maria@exemplo.com", "senhaForte1");
