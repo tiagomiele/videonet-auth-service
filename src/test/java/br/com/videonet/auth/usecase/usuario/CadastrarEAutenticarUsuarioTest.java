@@ -3,6 +3,7 @@ package br.com.videonet.auth.usecase.usuario;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import br.com.videonet.auth.domain.usuario.Email;
 import br.com.videonet.auth.domain.usuario.RegraDeNegocioException;
 import br.com.videonet.auth.domain.usuario.Usuario;
 import java.time.Clock;
@@ -77,6 +78,26 @@ class CadastrarEAutenticarUsuarioTest {
     assertThatThrownBy(() -> autenticar.executar("invalido", "x"))
         .isInstanceOf(CredenciaisInvalidasException.class);
     assertThatThrownBy(() -> autenticar.executar("maria@exemplo.com", null))
+        .isInstanceOf(CredenciaisInvalidasException.class);
+  }
+
+  @Test
+  void rejeitaSenhaComSufixoAlemDos72Bytes() {
+    String senha72 = "s".repeat(72);
+    cadastrar.executar(comando("maria@exemplo.com", senha72));
+    // Simula o BCrypt, que compara só os 72 primeiros bytes.
+    FakeUsuarios truncando =
+        new FakeUsuarios() {
+          @Override
+          public boolean confere(String senha, String hash) {
+            return super.confere(senha.substring(0, Math.min(72, senha.length())), hash);
+          }
+        };
+    truncando.salvar(fake.buscarPorEmail(new Email("maria@exemplo.com")).orElseThrow());
+    var login =
+        new AutenticarUsuario(truncando, truncando, u -> new EmissorToken.TokenEmitido("t", 1));
+    assertThat(login.executar("maria@exemplo.com", senha72).valor()).isEqualTo("t");
+    assertThatThrownBy(() -> login.executar("maria@exemplo.com", senha72 + "x"))
         .isInstanceOf(CredenciaisInvalidasException.class);
   }
 

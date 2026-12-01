@@ -8,7 +8,7 @@ import java.util.Optional;
 import java.util.UUID;
 
 /** Repositório em memória e codificador reversível para testar os casos de uso. */
-public final class FakeUsuarios implements UsuarioRepositorio, CodificadorSenha {
+public class FakeUsuarios implements UsuarioRepositorio, CodificadorSenha {
 
   private final Map<UUID, Usuario> dados = new HashMap<>();
   int comparacoes;
