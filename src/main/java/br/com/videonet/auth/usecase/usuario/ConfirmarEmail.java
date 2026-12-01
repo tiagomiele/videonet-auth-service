@@ -27,7 +27,9 @@ public class ConfirmarEmail {
             .buscarPorTokenHash(TokenConfirmacao.hash(token))
             .filter(c -> !c.expirada(agora))
             .orElseThrow(LinkConfirmacaoInvalidoException::new);
-    repositorio.marcarEmailConfirmado(confirmacao.usuarioId(), agora);
+    if (!repositorio.marcarEmailConfirmado(confirmacao.usuarioId(), agora)) {
+      throw new LinkConfirmacaoInvalidoException();
+    }
     confirmacoes.remover(confirmacao.usuarioId());
   }
 }

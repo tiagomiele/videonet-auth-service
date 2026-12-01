@@ -61,7 +61,7 @@ public class CadastrarUsuario {
           email.valor(), "VideoNet: confirme seu e-mail", corpo(usuario, token, expiraEm));
     } catch (FalhaEnvioEmailException e) {
       // Sem o e-mail o cadastro nunca seria confirmado: desfaz para a pessoa tentar de novo.
-      repositorio.remover(usuario.id());
+      repositorio.removerPendente(usuario.id());
       throw e;
     }
     return usuario;
@@ -78,10 +78,11 @@ public class CadastrarUsuario {
                 .buscarPorUsuario(existente.id())
                 .filter(c -> !c.expirada(agora))
                 .isPresent();
-    if (existente.emailConfirmado() || pendenteValido) {
+    if (existente.emailConfirmado()
+        || pendenteValido
+        || !repositorio.removerPendente(existente.id())) {
       throw new EmailJaCadastradoException();
     }
-    repositorio.remover(existente.id());
   }
 
   private String corpo(Usuario usuario, String token, Instant expiraEm) {

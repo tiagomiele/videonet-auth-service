@@ -42,13 +42,13 @@ public class UsuarioRepositorioJpa implements UsuarioRepositorio {
 
   @Override
   @Transactional
-  public void marcarEmailConfirmado(UUID id, Instant confirmadoEm) {
-    jpa.marcarEmailConfirmado(id, confirmadoEm);
+  public boolean marcarEmailConfirmado(UUID id, Instant confirmadoEm) {
+    return jpa.marcarEmailConfirmado(id, confirmadoEm) > 0;
   }
 
   @Override
   @Transactional
-  public void remover(UUID id) {
-    jpa.remover(id);
+  public boolean removerPendente(UUID id) {
+    return jpa.removerPendente(id) > 0;
   }
 }

@@ -3,6 +3,7 @@ package br.com.videonet.auth.usecase.usuario;
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.assertj.core.api.Assertions.assertThatThrownBy;
 
+import br.com.videonet.auth.domain.usuario.ConfirmacaoEmail;
 import br.com.videonet.auth.domain.usuario.Email;
 import br.com.videonet.auth.domain.usuario.RegraDeNegocioException;
 import br.com.videonet.auth.domain.usuario.Usuario;
@@ -15,6 +16,8 @@ import java.time.ZoneId;
 import java.time.ZoneOffset;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
+import java.util.UUID;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import org.junit.jupiter.api.BeforeEach;
@@ -122,6 +125,51 @@ class CadastrarEAutenticarUsuarioTest {
     var repetido = comando("maria@exemplo.com", "outraSenha1");
     assertThatThrownBy(() -> cadastrar.executar(repetido))
         .isInstanceOf(EmailJaCadastradoException.class);
+  }
+
+  @Test
+  void confirmacaoConcorrenteNaoPerdeAConta() {
+    Usuario pendente = cadastrar.executar(comando("maria@exemplo.com", "senhaForte1"));
+    // O outro cadastro leu o usuário pendente; a confirmação terminou antes dele ver o token.
+    confirmar.executar(token());
+    var cadastroAtrasado =
+        new CadastrarUsuario(
+            new FakeUsuarios() {
+              @Override
+              public Optional<Usuario> buscarPorEmail(Email email) {
+                return Optional.of(pendente);
+              }
+
+              @Override
+              public boolean removerPendente(UUID id) {
+                return fake.removerPendente(id);
+              }
+            },
+            fake.confirmacoesEmail,
+            fake,
+            (para, assunto, corpo) -> {},
+            relogio,
+            new CadastrarUsuario.Configuracao("http://x", Duration.ofHours(24), ZoneId.of("UTC")));
+    var repetido = comando("maria@exemplo.com", "outraSenha1");
+
+    assertThatThrownBy(() -> cadastroAtrasado.executar(repetido))
+        .isInstanceOf(EmailJaCadastradoException.class);
+    assertThat(fake.buscarPorId(pendente.id()).orElseThrow().emailConfirmado()).isTrue();
+  }
+
+  @Test
+  void linkDeUsuarioRemovidoNaoConfirma() {
+    Usuario usuario = cadastrar.executar(comando("maria@exemplo.com", "senhaForte1"));
+    String link = token();
+    fake.removerPendente(usuario.id());
+    fake.confirmacoesEmail.salvar(
+        new ConfirmacaoEmail(usuario.id(), hash(link), AGORA.plusSeconds(60)));
+    assertThatThrownBy(() -> confirmar.executar(link))
+        .isInstanceOf(LinkConfirmacaoInvalidoException.class);
+  }
+
+  private static String hash(String token) {
+    return TokenConfirmacao.hash(token);
   }
 
   @Test

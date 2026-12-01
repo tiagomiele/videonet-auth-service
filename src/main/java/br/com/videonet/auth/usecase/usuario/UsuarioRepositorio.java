@@ -19,8 +19,14 @@ public interface UsuarioRepositorio {
    */
   Usuario salvar(Usuario usuario);
 
-  void marcarEmailConfirmado(UUID id, Instant confirmadoEm);
+  /** Devolve {@code false} se o usuário não existe mais. */
+  boolean marcarEmailConfirmado(UUID id, Instant confirmadoEm);
 
-  /** Remove o usuário e a confirmação pendente dele. */
-  void remover(UUID id);
+  /**
+   * Remove o usuário e a confirmação pendente dele, só se o e-mail ainda não foi confirmado. A
+   * condição fica no próprio comando para uma confirmação concorrente nunca perder a conta.
+   *
+   * @return {@code false} se o usuário não existe ou já foi confirmado
+   */
+  boolean removerPendente(UUID id);
 }

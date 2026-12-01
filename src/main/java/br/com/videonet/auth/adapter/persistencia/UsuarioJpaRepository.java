@@ -18,6 +18,6 @@ interface UsuarioJpaRepository extends JpaRepository<UsuarioEntity, UUID> {
 
   // A confirmação pendente sai junto pelo ON DELETE CASCADE.
   @Modifying
-  @Query("delete from UsuarioEntity u where u.id = :id")
-  int remover(@Param("id") UUID id);
+  @Query("delete from UsuarioEntity u where u.id = :id and u.emailConfirmadoEm is null")
+  int removerPendente(@Param("id") UUID id);
 }

@@ -36,14 +36,19 @@ public class FakeUsuarios implements UsuarioRepositorio, CodificadorSenha, Limit
   }
 
   @Override
-  public void marcarEmailConfirmado(UUID id, Instant confirmadoEm) {
-    dados.computeIfPresent(id, (k, u) -> u.confirmarEmail(confirmadoEm));
+  public boolean marcarEmailConfirmado(UUID id, Instant confirmadoEm) {
+    return dados.computeIfPresent(id, (k, u) -> u.confirmarEmail(confirmadoEm)) != null;
   }
 
   @Override
-  public void remover(UUID id) {
+  public boolean removerPendente(UUID id) {
+    Usuario usuario = dados.get(id);
+    if (usuario == null || usuario.emailConfirmado()) {
+      return false;
+    }
     dados.remove(id);
     confirmacoes.remove(id);
+    return true;
   }
 
   @Override
