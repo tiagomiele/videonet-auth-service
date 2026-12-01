@@ -3,11 +3,14 @@ package br.com.videonet.auth.domain.usuario;
 import java.util.Locale;
 import java.util.regex.Pattern;
 
-/** E-mail normalizado (sem espaços nas pontas e em minúsculas). */
+/**
+ * E-mail normalizado (sem espaços nas pontas e em minúsculas). Só aceita ASCII: o envio SMTP não
+ * converte domínios internacionalizados.
+ */
 public record Email(String valor) {
 
   private static final int TAMANHO_MAXIMO = 254;
-  private static final Pattern FORMATO = Pattern.compile("^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$");
+  private static final Pattern FORMATO = Pattern.compile("^[\\x21-\\x7E&&[^@]]+@[\\x21-\\x7E&&[^@]]+\\.[\\x21-\\x7E&&[^@]]+$");
 
   public Email {
     if (valor == null || valor.isBlank()) {

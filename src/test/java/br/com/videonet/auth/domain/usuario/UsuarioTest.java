@@ -25,7 +25,7 @@ class UsuarioTest {
 
   @ParameterizedTest
   @NullAndEmptySource
-  @ValueSource(strings = {"   ", "sem-arroba", "a@b", "a b@c.com", "a@@c.com"})
+  @ValueSource(strings = {"   ", "sem-arroba", "a@b", "a b@c.com", "a@@c.com", "joão@exemplo.com", "a@exémplo.com"})
   void rejeitaEmailInvalido(String valor) {
     assertThatThrownBy(() -> new Email(valor)).isInstanceOf(RegraDeNegocioException.class);
   }
