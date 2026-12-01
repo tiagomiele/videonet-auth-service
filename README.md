@@ -32,27 +32,70 @@ src/main/java/br/com/videonet/auth
 └── infrastructure  # configuração do Spring
 ```
 
+## API
+
+| Método | Rota | Resposta |
+|---|---|---|
+| POST | `/auth/cadastro` | 201 `{id, nome, email}`; 400 dados inválidos; 409 e-mail já cadastrado |
+| POST | `/auth/login` | 200 `{accessToken, tokenType: "Bearer", expiresIn}`; 401 `e-mail ou senha inválidos` |
+| GET | `/.well-known/jwks.json` | Chave pública RSA (com `kid`) para validar os tokens |
+
+- Erros no formato RFC 7807 (`application/problem+json`).
+- Token JWT RS256 com `sub` (id do usuário), `email`, `nome`, `iss` e `aud`, válido por 1 hora.
+- Senhas com BCrypt; o e-mail é guardado em minúsculas.
+
+## Notificação de erro
+
+Consome `video.notificacao` (mensagem `video.notificar.erro`, conforme o [contrato de mensagens](https://github.com/tiagomiele/videonet-video-service/blob/main/docs/arquitetura/contrato-mensagens.md)) e envia o e-mail por SMTP (Mailpit no ambiente local).
+
+- Idempotente: o `messageId` é gravado em `auth.mensagens_processadas`, e uma mensagem repetida é ignorada.
+- 3 tentativas com espera crescente; depois a mensagem vai para `video.notificacao.dlq`.
+- O serviço declara a fila e a DLQ com os mesmos argumentos do `videonet-database-infra`.
+
+## Configuração
+
+Os valores padrão apontam para a infraestrutura local do [videonet-database-infra](https://github.com/tiagomiele/videonet-database-infra).
+
+| Variável | Padrão | Uso |
+|---|---|---|
+| `SERVER_PORT` | `8080` | Porta HTTP |
+| `DB_HOST` / `DB_PORTA` / `DB_NOME` | `localhost` / `5432` / `videonet` | PostgreSQL (schema `auth`, Flyway) |
+| `DB_USUARIO` / `DB_SENHA` | `videonet_auth` / `local-auth-pg` | Usuário do schema `auth` |
+| `RABBITMQ_HOST` / `RABBITMQ_PORTA` / `RABBITMQ_VHOST` | `localhost` / `5672` / `videonet` | RabbitMQ |
+| `RABBITMQ_USUARIO` / `RABBITMQ_SENHA` | `videonet` / `local-rabbit` | Credenciais do RabbitMQ |
+| `SMTP_HOST` / `SMTP_PORTA` | `localhost` / `1025` | SMTP (Mailpit) |
+| `JWT_CHAVE_PRIVADA` | vazia | Chave RSA em PEM PKCS#8. Vazia: chave temporária (só para desenvolvimento; várias réplicas precisam da mesma chave) |
+| `JWT_EMISSOR` / `JWT_AUDIENCIA` / `JWT_VALIDADE` | `videonet-auth-service` / `videonet` / `1h` | Claims `iss`, `aud` e validade |
+| `EMAIL_REMETENTE` | `VideoNet <nao-responda@videonet.local>` | Remetente do e-mail |
+
+Para gerar uma chave: `openssl genpkey -algorithm RSA -pkeyopt rsa_keygen_bits:2048 -out jwt.pem`.
+
 ## Como executar (PowerShell)
 
-Pré-requisitos: JDK 21 e Docker Desktop.
+Pré-requisitos: JDK 21, Docker Desktop e a infraestrutura local no ar (`.\scripts\subir.ps1` no `videonet-database-infra`).
 
 ```powershell
-.\mvnw.cmd spotless:apply verify   # formata, testa e valida a cobertura
-.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=dev"
+.\mvnw.cmd spotless:apply verify   # formata e roda os testes (Testcontainers) com cobertura
+$env:SERVER_PORT = '8081'
+.\mvnw.cmd spring-boot:run
 ```
 
-Ou com Docker:
+Cadastro e login:
 
 ```powershell
-docker build -t videonet-auth-service .
-docker run --rm -p 127.0.0.1:8080:8080 videonet-auth-service
+$base = 'http://localhost:8081'
+$usuario = @{ nome = 'Maria'; email = 'maria@exemplo.com'; senha = 'senhaForte123' } | ConvertTo-Json
+Invoke-RestMethod -Method Post -Uri "$base/auth/cadastro" -ContentType 'application/json' -Body $usuario
+$login = @{ email = 'maria@exemplo.com'; senha = 'senhaForte123' } | ConvertTo-Json
+$token = (Invoke-RestMethod -Method Post -Uri "$base/auth/login" -ContentType 'application/json' -Body $login).accessToken
 ```
 
 | Endpoint | Descrição |
 |---|---|
-| http://localhost:8080/swagger-ui.html | Documentação da API |
-| http://localhost:8080/actuator/health | Health check (liveness/readiness em `/actuator/health/*`) |
-| http://localhost:8080/actuator/prometheus | Métricas para o Prometheus |
+| http://localhost:8081/swagger-ui.html | Documentação da API |
+| http://localhost:8081/actuator/health | Health check (liveness/readiness em `/actuator/health/*`) |
+| http://localhost:8081/actuator/prometheus | Métricas para o Prometheus |
+| http://localhost:8025 | Caixa de entrada do Mailpit (e-mails de erro) |
 
 ## Fluxo de branches
 

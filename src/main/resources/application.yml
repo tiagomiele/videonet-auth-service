@@ -3,6 +3,50 @@ spring:
     name: videonet-auth-service
   jackson:
     default-property-inclusion: non_null
+  mvc:
+    problemdetails:
+      enabled: true
+  datasource:
+    url: jdbc:postgresql://${DB_HOST:localhost}:${DB_PORTA:5432}/${DB_NOME:videonet}
+    username: ${DB_USUARIO:videonet_auth}
+    password: ${DB_SENHA:local-auth-pg}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate
+    properties:
+      hibernate:
+        default_schema: auth
+  flyway:
+    schemas: auth
+    default-schema: auth
+    create-schemas: false
+  rabbitmq:
+    host: ${RABBITMQ_HOST:localhost}
+    port: ${RABBITMQ_PORTA:5672}
+    username: ${RABBITMQ_USUARIO:videonet}
+    password: ${RABBITMQ_SENHA:local-rabbit}
+    virtual-host: ${RABBITMQ_VHOST:videonet}
+    listener:
+      simple:
+        acknowledge-mode: auto
+        default-requeue-rejected: false
+        prefetch: 10
+        retry:
+          enabled: true
+          max-attempts: 3
+          initial-interval: 1s
+          multiplier: 2
+          max-interval: 10s
+  mail:
+    host: ${SMTP_HOST:localhost}
+    port: ${SMTP_PORTA:1025}
+    username: ${SMTP_USUARIO:}
+    password: ${SMTP_SENHA:}
+    properties:
+      mail.smtp.connectiontimeout: 5000
+      mail.smtp.timeout: 5000
+      mail.smtp.writetimeout: 5000
 
 server:
   port: ${SERVER_PORT:8080}
@@ -33,3 +77,17 @@ springdoc:
 
 videonet:
   environment: ${VIDEONET_ENVIRONMENT:local}
+  jwt:
+    chave-privada: ${JWT_CHAVE_PRIVADA:}
+    emissor: ${JWT_EMISSOR:videonet-auth-service}
+    audiencia: ${JWT_AUDIENCIA:videonet}
+    validade: ${JWT_VALIDADE:1h}
+  senha:
+    custo-bcrypt: ${BCRYPT_CUSTO:10}
+  email:
+    remetente: ${EMAIL_REMETENTE:VideoNet <nao-responda@videonet.local>}
+    fuso-horario: ${EMAIL_FUSO_HORARIO:America/Sao_Paulo}
+  mensageria:
+    exchange-notificacoes: videonet.notificacoes
+    exchange-dlx: videonet.dlx
+    fila-notificacao: video.notificacao
