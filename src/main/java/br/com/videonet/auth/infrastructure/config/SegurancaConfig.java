@@ -13,7 +13,8 @@ public class SegurancaConfig {
 
   @Bean
   SecurityFilterChain segurancaHttp(HttpSecurity http) throws Exception {
-    return http.csrf(AbstractHttpConfigurer::disable)
+    // API stateless sem cookies: o token vai no header Authorization, então não há CSRF a proteger.
+    return http.csrf(AbstractHttpConfigurer::disable) // NOSONAR
         .httpBasic(AbstractHttpConfigurer::disable)
         .formLogin(AbstractHttpConfigurer::disable)
         .logout(AbstractHttpConfigurer::disable)

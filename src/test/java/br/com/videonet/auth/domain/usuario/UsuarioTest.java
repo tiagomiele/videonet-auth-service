@@ -33,7 +33,9 @@ class UsuarioTest {
         "a b@c.com",
         "a@@c.com",
         "joão@exemplo.com",
-        "a@exémplo.com"
+        "a@exémplo.com",
+        "a@c..com",
+        "a@.com"
       })
   void rejeitaEmailInvalido(String valor) {
     assertThatThrownBy(() -> new Email(valor)).isInstanceOf(RegraDeNegocioException.class);

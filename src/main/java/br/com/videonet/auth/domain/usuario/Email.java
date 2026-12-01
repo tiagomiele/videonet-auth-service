@@ -11,7 +11,8 @@ public record Email(String valor) {
 
   private static final int TAMANHO_MAXIMO = 254;
   private static final Pattern FORMATO =
-      Pattern.compile("^[\\x21-\\x7E&&[^@]]+@[\\x21-\\x7E&&[^@]]+\\.[\\x21-\\x7E&&[^@]]+$");
+      Pattern.compile(
+          "^[\\x21-\\x7E&&[^@]]++@(?:[\\x21-\\x7E&&[^@.]]++\\.)++[\\x21-\\x7E&&[^@.]]++$");
 
   public Email {
     if (valor == null || valor.isBlank()) {
