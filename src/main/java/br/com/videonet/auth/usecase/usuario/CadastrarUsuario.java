@@ -128,7 +128,11 @@ public class CadastrarUsuario {
    */
   public record Configuracao(String urlBase, Duration validade, ZoneId fusoHorario) {
     public Configuracao {
-      urlBase = urlBase.replaceAll("/+$", "");
+      int fim = urlBase.length();
+      while (fim > 0 && urlBase.charAt(fim - 1) == '/') {
+        fim--;
+      }
+      urlBase = urlBase.substring(0, fim);
     }
   }
 }
