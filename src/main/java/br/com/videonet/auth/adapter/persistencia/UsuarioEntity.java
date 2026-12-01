@@ -31,6 +31,9 @@ public class UsuarioEntity implements Persistable<UUID> {
   @Column(name = "criado_em", nullable = false)
   private Instant criadoEm;
 
+  @Column(name = "email_confirmado_em")
+  private Instant emailConfirmadoEm;
+
   // O id é gerado no domínio; sem esta marca o Spring Data faria merge (SELECT + INSERT).
   @Transient private boolean novo = true;
 
@@ -43,11 +46,12 @@ public class UsuarioEntity implements Persistable<UUID> {
     entidade.email = usuario.email().valor();
     entidade.senhaHash = usuario.senhaHash();
     entidade.criadoEm = usuario.criadoEm();
+    entidade.emailConfirmadoEm = usuario.emailConfirmadoEm();
     return entidade;
   }
 
   Usuario paraDominio() {
-    return new Usuario(id, nome, new Email(email), senhaHash, criadoEm);
+    return new Usuario(id, nome, new Email(email), senhaHash, criadoEm, emailConfirmadoEm);
   }
 
   @Override

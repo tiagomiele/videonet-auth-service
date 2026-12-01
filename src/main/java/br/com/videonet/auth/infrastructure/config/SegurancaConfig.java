@@ -24,7 +24,7 @@ public class SegurancaConfig {
                 regras
                     .requestMatchers(HttpMethod.POST, "/auth/cadastro", "/auth/login")
                     .permitAll()
-                    .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json")
+                    .requestMatchers(HttpMethod.GET, "/.well-known/jwks.json", "/auth/confirmacao")
                     .permitAll()
                     .requestMatchers(
                         "/error",

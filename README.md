@@ -36,13 +36,16 @@ src/main/java/br/com/videonet/auth
 
 | Método | Rota | Resposta |
 |---|---|---|
-| POST | `/auth/cadastro` | 201 `{id, nome, email}`; 400 dados inválidos; 409 e-mail já cadastrado |
-| POST | `/auth/login` | 200 `{accessToken, tokenType: "Bearer", expiresIn}`; 401 `e-mail ou senha inválidos` |
+| POST | `/auth/cadastro` | 201 `{id, nome, email, emailConfirmado: false}` e envio do link de confirmação; 400 dados inválidos; 409 e-mail já cadastrado; 503 e-mail não enviado |
+| GET | `/auth/confirmacao?token=...` | 200 página "E-mail confirmado"; 400 link inválido ou expirado |
+| POST | `/auth/login` | 200 `{accessToken, tokenType: "Bearer", expiresIn}`; 401 `e-mail ou senha inválidos`; 403 e-mail não confirmado; 429 muitas tentativas (`Retry-After`) |
 | GET | `/.well-known/jwks.json` | Chave pública RSA (com `kid`) para validar os tokens |
 
 - Erros no formato RFC 7807 (`application/problem+json`).
 - Token JWT RS256 com `sub` (id do usuário), `email`, `nome`, `iss` e `aud`, válido por 1 hora.
 - Senhas com BCrypt; o e-mail é guardado em minúsculas.
+- **Confirmação de e-mail:** o cadastro fica pendente até o link enviado por e-mail ser aberto (vale 24 h; no banco fica só o SHA-256 do token). Só usuário confirmado recebe token, então os avisos de erro só vão para endereços confirmados. Um cadastro pendente com o link vencido libera o e-mail para um novo cadastro.
+- **Limite de tentativas (Redis):** 5 senhas erradas para o mesmo e-mail ou 30 vindas do mesmo IP em 15 minutos bloqueiam o login até a janela acabar. Um login correto zera o contador do e-mail.
 
 ## Notificação de erro
 
@@ -63,7 +66,11 @@ Os valores padrão apontam para a infraestrutura local do [videonet-database-inf
 | `DB_USUARIO` / `DB_SENHA` | `videonet_auth` / `local-auth-pg` | Usuário do schema `auth` |
 | `RABBITMQ_HOST` / `RABBITMQ_PORTA` / `RABBITMQ_VHOST` | `localhost` / `5672` / `videonet` | RabbitMQ |
 | `RABBITMQ_USUARIO` / `RABBITMQ_SENHA` | `videonet` / `local-rabbit` | Credenciais do RabbitMQ |
+| `REDIS_HOST` / `REDIS_PORTA` / `REDIS_SENHA` | `localhost` / `6379` / `local-redis` | Redis (limite de tentativas de login) |
 | `SMTP_HOST` / `SMTP_PORTA` | `localhost` / `1025` | SMTP (Mailpit) |
+| `AUTH_URL_PUBLICA` | `http://localhost:<SERVER_PORT>` | Endereço usado no link de confirmação |
+| `CONFIRMACAO_VALIDADE` | `24h` | Validade do link de confirmação |
+| `LOGIN_MAXIMO_FALHAS_EMAIL` / `LOGIN_MAXIMO_FALHAS_ORIGEM` / `LOGIN_JANELA` | `5` / `30` / `15m` | Limite de tentativas de login |
 | `JWT_CHAVE_PRIVADA` | vazia | Chave RSA em PEM PKCS#8. Vazia: chave temporária (só para desenvolvimento; várias réplicas precisam da mesma chave) |
 | `JWT_EMISSOR` / `JWT_AUDIENCIA` / `JWT_VALIDADE` | `videonet-auth-service` / `videonet` / `1h` | Claims `iss`, `aud` e validade |
 | `EMAIL_REMETENTE` | `VideoNet <nao-responda@videonet.local>` | Remetente do e-mail |
@@ -80,7 +87,7 @@ $env:SERVER_PORT = '8081'
 .\mvnw.cmd spring-boot:run
 ```
 
-Cadastro e login:
+Cadastro, confirmação (abra o link do e-mail em http://localhost:8025) e login:
 
 ```powershell
 $base = 'http://localhost:8081'

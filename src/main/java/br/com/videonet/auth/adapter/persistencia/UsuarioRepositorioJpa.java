@@ -4,10 +4,12 @@ import br.com.videonet.auth.domain.usuario.Email;
 import br.com.videonet.auth.domain.usuario.Usuario;
 import br.com.videonet.auth.usecase.usuario.EmailJaCadastradoException;
 import br.com.videonet.auth.usecase.usuario.UsuarioRepositorio;
+import java.time.Instant;
 import java.util.Optional;
 import java.util.UUID;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.stereotype.Repository;
+import org.springframework.transaction.annotation.Transactional;
 
 @Repository
 public class UsuarioRepositorioJpa implements UsuarioRepositorio {
@@ -16,11 +18,6 @@ public class UsuarioRepositorioJpa implements UsuarioRepositorio {
 
   public UsuarioRepositorioJpa(UsuarioJpaRepository jpa) {
     this.jpa = jpa;
-  }
-
-  @Override
-  public boolean existePorEmail(Email email) {
-    return jpa.existsByEmail(email.valor());
   }
 
   @Override
@@ -41,5 +38,17 @@ public class UsuarioRepositorioJpa implements UsuarioRepositorio {
       // Dois cadastros simultâneos com o mesmo e-mail: a constraint única decide.
       throw new EmailJaCadastradoException();
     }
+  }
+
+  @Override
+  @Transactional
+  public void marcarEmailConfirmado(UUID id, Instant confirmadoEm) {
+    jpa.marcarEmailConfirmado(id, confirmadoEm);
+  }
+
+  @Override
+  @Transactional
+  public void remover(UUID id) {
+    jpa.remover(id);
   }
 }

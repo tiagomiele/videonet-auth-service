@@ -22,7 +22,8 @@ import org.testcontainers.containers.wait.strategy.Wait;
       "spring.flyway.create-schemas=true",
       "spring.rabbitmq.listener.simple.retry.initial-interval=100ms",
       "spring.rabbitmq.listener.simple.retry.max-interval=200ms",
-      "videonet.senha.custo-bcrypt=4"
+      "videonet.senha.custo-bcrypt=4",
+      "videonet.login.maximo-falhas-por-origem=1000"
     })
 public abstract class IntegracaoBase {
 
@@ -39,6 +40,12 @@ public abstract class IntegracaoBase {
     @ServiceConnection
     RabbitMQContainer rabbit() {
       return new RabbitMQContainer("rabbitmq:3.13-management-alpine");
+    }
+
+    @Bean
+    @ServiceConnection(name = "redis")
+    GenericContainer<?> redis() {
+      return new GenericContainer<>("redis:7.4.12-alpine").withExposedPorts(6379);
     }
 
     @Bean

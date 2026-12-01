@@ -38,6 +38,12 @@ spring:
           initial-interval: 1s
           multiplier: 2
           max-interval: 10s
+  data:
+    redis:
+      host: ${REDIS_HOST:localhost}
+      port: ${REDIS_PORTA:6379}
+      password: ${REDIS_SENHA:local-redis}
+      timeout: 2s
   mail:
     host: ${SMTP_HOST:localhost}
     port: ${SMTP_PORTA:1025}
@@ -87,6 +93,13 @@ videonet:
   email:
     remetente: ${EMAIL_REMETENTE:VideoNet <nao-responda@videonet.local>}
     fuso-horario: ${EMAIL_FUSO_HORARIO:America/Sao_Paulo}
+  confirmacao:
+    url-base: ${AUTH_URL_PUBLICA:http://localhost:${server.port}}
+    validade: ${CONFIRMACAO_VALIDADE:24h}
+  login:
+    maximo-falhas-por-email: ${LOGIN_MAXIMO_FALHAS_EMAIL:5}
+    maximo-falhas-por-origem: ${LOGIN_MAXIMO_FALHAS_ORIGEM:30}
+    janela: ${LOGIN_JANELA:15m}
   mensageria:
     exchange-notificacoes: videonet.notificacoes
     exchange-dlx: videonet.dlx

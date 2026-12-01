@@ -1,6 +1,8 @@
 package br.com.videonet.auth.adapter.email;
 
 import br.com.videonet.auth.usecase.notificacao.EnviadorEmail;
+import br.com.videonet.auth.usecase.notificacao.FalhaEnvioEmailException;
+import org.springframework.mail.MailException;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
 
@@ -21,6 +23,10 @@ public class SmtpEnviadorEmail implements EnviadorEmail {
     mensagem.setTo(destinatario);
     mensagem.setSubject(assunto);
     mensagem.setText(corpo);
-    mailSender.send(mensagem);
+    try {
+      mailSender.send(mensagem);
+    } catch (MailException e) {
+      throw new FalhaEnvioEmailException(e);
+    }
   }
 }

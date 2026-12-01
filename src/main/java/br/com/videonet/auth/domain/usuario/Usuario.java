@@ -4,8 +4,17 @@ import java.time.Instant;
 import java.util.Objects;
 import java.util.UUID;
 
-/** Usuário do VideoNet. Guarda apenas o hash da senha, nunca a senha em texto. */
-public record Usuario(UUID id, String nome, Email email, String senhaHash, Instant criadoEm) {
+/**
+ * Usuário do VideoNet. Guarda apenas o hash da senha, nunca a senha em texto. Só entra no sistema
+ * depois de confirmar o e-mail ({@code emailConfirmadoEm} preenchido).
+ */
+public record Usuario(
+    UUID id,
+    String nome,
+    Email email,
+    String senhaHash,
+    Instant criadoEm,
+    Instant emailConfirmadoEm) {
 
   private static final int NOME_MINIMO = 2;
   private static final int NOME_MAXIMO = 120;
@@ -28,7 +37,15 @@ public record Usuario(UUID id, String nome, Email email, String senhaHash, Insta
   }
 
   public static Usuario novo(String nome, Email email, String senhaHash, Instant agora) {
-    return new Usuario(UUID.randomUUID(), nome, email, senhaHash, agora);
+    return new Usuario(UUID.randomUUID(), nome, email, senhaHash, agora, null);
+  }
+
+  public boolean emailConfirmado() {
+    return emailConfirmadoEm != null;
+  }
+
+  public Usuario confirmarEmail(Instant agora) {
+    return new Usuario(id, nome, email, senhaHash, criadoEm, agora);
   }
 
   @Override
