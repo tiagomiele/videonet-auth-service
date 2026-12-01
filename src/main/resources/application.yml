@@ -96,6 +96,8 @@ videonet:
   confirmacao:
     url-base: ${AUTH_URL_PUBLICA:http://localhost:${server.port}}
     validade: ${CONFIRMACAO_VALIDADE:24h}
+  cors:
+    origens: ${AUTH_CORS_ORIGENS:http://localhost:8082}
   login:
     maximo-falhas-por-email: ${LOGIN_MAXIMO_FALHAS_EMAIL:5}
     maximo-falhas-por-origem: ${LOGIN_MAXIMO_FALHAS_ORIGEM:30}

@@ -69,6 +69,7 @@ Os valores padrão apontam para a infraestrutura local do [videonet-database-inf
 | `REDIS_HOST` / `REDIS_PORTA` / `REDIS_SENHA` | `localhost` / `6379` / `local-redis` | Redis (limite de tentativas de login) |
 | `SMTP_HOST` / `SMTP_PORTA` | `localhost` / `1025` | SMTP (Mailpit) |
 | `AUTH_URL_PUBLICA` | `http://localhost:<SERVER_PORT>` | Endereço usado no link de confirmação |
+| `AUTH_CORS_ORIGENS` | `http://localhost:8082` | Origens (separadas por vírgula) que podem chamar cadastro e login pelo navegador, como a página do Video Service |
 | `CONFIRMACAO_VALIDADE` | `24h` | Validade do link de confirmação |
 | `LOGIN_MAXIMO_FALHAS_EMAIL` / `LOGIN_MAXIMO_FALHAS_ORIGEM` / `LOGIN_JANELA` | `5` / `30` / `15m` | Limite de tentativas de login |
 | `JWT_CHAVE_PRIVADA` | vazia | Chave RSA em PEM PKCS#8. Vazia: chave temporária (só para desenvolvimento; várias réplicas precisam da mesma chave) |

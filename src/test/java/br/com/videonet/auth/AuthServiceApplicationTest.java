@@ -46,4 +46,24 @@ class AuthServiceApplicationTest extends IntegracaoBase {
         rest.exchange("/actuator/health", HttpMethod.GET, new HttpEntity<>(headers), String.class);
     assertThat(resposta.getHeaders().getFirst(CorrelationIdFilter.HEADER)).isEqualTo("teste-123");
   }
+
+  @Test
+  void liberaCorsSoParaAOrigemDaPaginaDaDemo() {
+    HttpHeaders permitida = new HttpHeaders();
+    permitida.setOrigin("http://localhost:8082");
+    permitida.setAccessControlRequestMethod(HttpMethod.POST);
+    permitida.setAccessControlRequestHeaders(java.util.List.of("Content-Type"));
+    ResponseEntity<String> ok =
+        rest.exchange("/auth/login", HttpMethod.OPTIONS, new HttpEntity<>(permitida), String.class);
+    assertThat(ok.getStatusCode().is2xxSuccessful()).isTrue();
+    assertThat(ok.getHeaders().getAccessControlAllowOrigin()).isEqualTo("http://localhost:8082");
+
+    HttpHeaders outra = new HttpHeaders();
+    outra.setOrigin("http://malicioso.example");
+    outra.setAccessControlRequestMethod(HttpMethod.POST);
+    ResponseEntity<String> negada =
+        rest.exchange("/auth/login", HttpMethod.OPTIONS, new HttpEntity<>(outra), String.class);
+    assertThat(negada.getStatusCode().value()).isEqualTo(403);
+    assertThat(negada.getHeaders().getAccessControlAllowOrigin()).isNull();
+  }
 }
