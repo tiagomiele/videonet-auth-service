@@ -64,6 +64,13 @@ class AuthServiceApplicationTest extends IntegracaoBase {
     ResponseEntity<String> negada =
         rest.exchange("/auth/login", HttpMethod.OPTIONS, new HttpEntity<>(outra), String.class);
     assertThat(negada.getStatusCode().value()).isEqualTo(403);
+
+    HttpHeaders login = new HttpHeaders();
+    login.setOrigin("http://localhost:8082");
+    login.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+    ResponseEntity<String> resposta =
+        rest.exchange("/auth/login", HttpMethod.POST, new HttpEntity<>("{}", login), String.class);
+    assertThat(resposta.getHeaders().getAccessControlExposeHeaders()).contains("Retry-After");
     assertThat(negada.getHeaders().getAccessControlAllowOrigin()).isNull();
   }
 }

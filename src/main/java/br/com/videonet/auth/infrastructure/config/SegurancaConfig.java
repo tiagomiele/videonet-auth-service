@@ -56,6 +56,7 @@ public class SegurancaConfig {
     cors.setAllowedOrigins(origens.stream().map(String::strip).filter(o -> !o.isEmpty()).toList());
     cors.setAllowedMethods(List.of("POST"));
     cors.setAllowedHeaders(List.of("Content-Type"));
+    cors.setExposedHeaders(List.of("Retry-After"));
     cors.setAllowCredentials(false);
     cors.setMaxAge(3600L);
     UrlBasedCorsConfigurationSource fonte = new UrlBasedCorsConfigurationSource();
