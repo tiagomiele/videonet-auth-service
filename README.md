@@ -2,6 +2,8 @@
 
 Cadastro de usuários, login (BCrypt + JWT RS256/JWKS) e envio das notificações de erro por e-mail. Faz parte da solução **VideoNet** (Hackathon Fase 5 - SOAT/FIAP), que evolui o processador de vídeos síncrono do projeto base para uma arquitetura de microsserviços com fila, persistência e notificação.
 
+> **Documentação central da solução:** [README do videonet-video-service](https://github.com/tiagomiele/videonet-video-service#readme) (arquitetura, Saga, execução e AWS futura) e [requisitos com evidências](https://github.com/tiagomiele/videonet-video-service/blob/main/README-requisitos-obrigatorios-fase5.md).
+
 ## Papel na solução
 
 - Cadastro de usuários e login com senha BCrypt.
